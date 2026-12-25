@@ -1,35 +1,55 @@
-class Solution {
-  private:
-    void inorder(Node* root, vector<Node*>& v) {
-        if (!root) return;
-        inorder(root->left, v);
-        v.push_back(root);
-        inorder(root->right, v);
-    }
+/* Structure of a Binary Search Tree node
+class Node {
+public:
+    int data;
+    Node* left;
+    Node* right;
 
+    Node(int x) {
+        data = x;
+        left = nullptr;
+        right = nullptr;
+    }
+}; */
+
+class Solution {
   public:
     vector<Node*> findPreSuc(Node* root, int key) {
-        vector<Node*> v;
-        inorder(root, v);
+        Node* temp = root;
+                Node* pred = NULL;
+                Node* succ = NULL;
 
-        Node* pre = nullptr;
-        Node* suc = nullptr;
+                // 1. Locate key while saving ancestor candidates
+                while (temp != NULL && temp->data != key) {
+                    if (temp->data > key) {
+                        succ = temp;
+                        temp = temp->left;
+                    } else {
+                        pred = temp;
+                        temp = temp->right;
+                    }
+                }
 
-        for (int i = 0; i < v.size(); i++) {
-            if (v[i]->data == key) {
-                if (i > 0) pre = v[i - 1];
-                if (i + 1 < v.size()) suc = v[i + 1];
-                return {pre, suc};
-            }
-            if (v[i]->data > key) {
-                suc = v[i];
-                if (i > 0) pre = v[i - 1];
-                return {pre, suc};
-            }
-        }
+                // If key does not exist in BST, ancestor candidates are final
+                if (temp == NULL) {
+                    return {pred, succ};
+                }
 
+                // 2. Predecessor: maximum node in left subtree
+                Node* leftTree = temp->left;
+                while (leftTree != NULL) {
+                    pred = leftTree;
+                    leftTree = leftTree->right;
+                }
+
+                // 3. Successor: minimum node in right subtree
+                Node* rightTree = temp->right;
+                while (rightTree != NULL) {
+                    succ = rightTree;
+                    rightTree = rightTree->left;
+                }
+
+                return {pred, succ};
         
-        if (!v.empty()) pre = v.back();
-        return {pre, suc};
     }
 };
